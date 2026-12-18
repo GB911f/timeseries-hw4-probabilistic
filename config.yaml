@@ -51,31 +51,3 @@ tuning:                      # сетка, перебирается по validat
   context: [28, 56]
   hidden: [32, 64]
   cell: [gru, lstm]
-
-# ---------------------------------------------------------------------------
-# ДЗ 5: интерпретируемый N-BEATS (тренд + недельная сезонность)
-# данные, отбор товаров, разбиение и baseline берутся из разделов выше без изменений
-# ---------------------------------------------------------------------------
-nbeats:
-  model:
-    context: 28
-    width: 256               # ширина полносвязных слоёв блока
-    layers: 4                # слоёв в блоке
-    trend_blocks: 3
-    season_blocks: 3
-    degree: 2                # тренд: 1, tau, tau^2
-    harmonics: 3             # сезонность: 3 гармоники недельного периода
-    share_weights: true      # блоки внутри стека с общими весами, как в N-BEATS-I
-    dropout: 0.0
-  train:
-    batch_size: 256
-    windows_per_epoch: 40000
-    lr: 0.001
-    max_epochs: 30
-    patience: 4
-    min_history: 14
-    n_seeds: 3
-  tuning:
-    context: [28, 56]
-    width: [128, 256]
-  results_dir: results/hw5
