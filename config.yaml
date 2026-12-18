@@ -1,0 +1,53 @@
+# Все параметры эксперимента в одном месте.
+
+seed: 42
+
+data:
+  raw_dir: data/raw
+  start: "2010-12-01"
+  end: "2011-12-08"          # 09.12.2011 обрезан на середине дня, его не берём
+
+split:
+  horizon: 14
+  origin_step: 7             # новая точка прогноза каждую неделю
+  val_start: "2011-09-02"    # train: 01.12.2010 - 01.09.2011
+  test_start: "2011-10-14"   # validation: 02.09 - 13.10, test: 14.10 - 08.12
+
+eval_items:                  # правила отбора товаров для оценки, считаются по train
+  min_history_days: 60       # первая продажа не позже чем за 60 дней до конца train
+  min_active_days: 10        # хотя бы 10 дней с продажами в train
+  recent_window: 28          # хотя бы одна продажа за последние 28 дней train
+
+groups:
+  bounds: [0.20, 0.45]       # доля дней с продажами: редкие < 0.20 <= средние < 0.45 <= частые (около терцилей)
+
+baseline:
+  season: 7
+  resid_weeks: 16            # сколько прошлых недель брать для квантилей остатков
+
+quantiles: [0.1, 0.5, 0.9]
+
+model:                       # значения по умолчанию, часть из них подбирается по validation
+  context: 56
+  cell: gru
+  hidden: 64
+  layers: 1
+  dow_emb: 4
+  decoder_hidden: 64
+  dropout: 0.1
+
+train:
+  device: cpu
+  batch_size: 256
+  windows_per_epoch: 40000
+  lr: 0.001
+  weight_decay: 0.0
+  max_epochs: 30
+  patience: 4
+  min_history: 14            # окно берётся, только если у товара есть 14 дней истории
+  n_seeds: 3                 # итоговая модель: среднее квантилей трёх запусков
+
+tuning:                      # сетка, перебирается по validation
+  context: [28, 56]
+  hidden: [32, 64]
+  cell: [gru, lstm]
